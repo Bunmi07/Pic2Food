@@ -1,7 +1,6 @@
 /**
  * Line icons drawn in the page, so Pic2Food does not load an icon font.
- * Back is part of the same set and is not shown yet: this is still one page,
- * with no previous step to return to.
+ * Back is the control at the top left of every screen after Welcome.
  */
 import type { ReactNode } from 'react'
 
@@ -76,6 +75,16 @@ export function IconEye({ className }: IconProps) {
     <Icon className={className}>
       <path d="M2.5 12 C5 7.5 8.2 5.5 12 5.5 C15.8 5.5 19 7.5 21.5 12 C19 16.5 15.8 18.5 12 18.5 C8.2 18.5 5 16.5 2.5 12 Z" {...stroke} />
       <circle cx="12" cy="12" r="2.5" {...stroke} />
+    </Icon>
+  )
+}
+
+export function IconInfo({ className }: IconProps) {
+  return (
+    <Icon className={className}>
+      <circle cx="12" cy="12" r="9" {...stroke} />
+      <path d="M12 11 V17" {...stroke} />
+      <circle cx="12" cy="8" r="1" fill="currentColor" stroke="none" />
     </Icon>
   )
 }

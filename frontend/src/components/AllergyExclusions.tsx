@@ -1,20 +1,16 @@
 /**
  * The "Allergies and foods to avoid" card, shown once the ingredient list is ready.
  *
- * The user ticks any of the nine common allergens and may type foods to
- * avoid, then presses the button to check. If a confirmed ingredient clashes
- * (for example egg with an egg allergy), recipe search is blocked until the
- * user removes the ingredient or unticks the allergy. Choices are owned by
- * App so they survive edits to the ingredient list. App is told whether the
- * check is clear (onClearedChange); only a clear check starts recipe search.
+ * The user ticks any of the nine common allergens, or No allergies, and may
+ * type foods to avoid. Find recipes lives in the screen footer. If a confirmed ingredient
+ * clashes, the banner names that ingredient and recipe search stays blocked
+ * until the user removes the ingredient or changes the allergy. Choices are
+ * owned by App so they survive edits to the ingredient list.
  */
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { prefersReducedMotion } from '../theme'
 import {
   ALLERGENS,
   addAvoidTerm,
-  conflictMessage,
-  hasConstraints,
   MAX_AVOID_LENGTH,
   requestConstraintCheck,
   type AllergenId,
@@ -23,11 +19,19 @@ import {
 } from '../constraints'
 import type { ReadyIngredient } from '../normalizeInventory'
 
+export type AllergyCheckStatus = 'idle' | 'checking' | 'failed' | 'blocked' | 'clear'
+
 type AllergyExclusionsProps = {
   ingredients: ReadyIngredient[]
   constraints: UserConstraints
   onConstraintsChange: (constraints: UserConstraints) => void
   onClearedChange: (cleared: boolean) => void
+  onStatus: (status: AllergyCheckStatus) => void
+  /** The user said they have no allergies. Empty ticks alone are not that answer. */
+  noAllergies: boolean
+  onNoAllergiesChange: (noAllergies: boolean) => void
+  /** Increments when the footer asks for a check. Zero means not yet. */
+  checkNonce: number
 }
 
 type CheckState =
@@ -42,18 +46,19 @@ export function AllergyExclusions({
   constraints,
   onConstraintsChange,
   onClearedChange,
+  onStatus,
+  noAllergies,
+  onNoAllergiesChange,
+  checkNonce,
 }: AllergyExclusionsProps) {
-  const cardRef = useRef<HTMLElement>(null)
   const checkGeneration = useRef(0)
+  const seenNonce = useRef(0)
   const [check, setCheck] = useState<CheckState>({ status: 'idle' })
   const [avoidDraft, setAvoidDraft] = useState('')
 
   useEffect(() => {
-    cardRef.current?.scrollIntoView({
-      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
-      block: 'nearest',
-    })
-  }, [])
+    onStatus(check.status)
+  }, [check.status, onStatus])
 
   function update(next: UserConstraints) {
     checkGeneration.current += 1
@@ -66,7 +71,13 @@ export function AllergyExclusions({
     const allergens = constraints.allergens.includes(id)
       ? constraints.allergens.filter((existing) => existing !== id)
       : [...constraints.allergens, id]
+    onNoAllergiesChange(false)
     update({ ...constraints, allergens })
+  }
+
+  function chooseNoAllergies(checked: boolean) {
+    onNoAllergiesChange(checked)
+    update(checked ? { ...constraints, allergens: [] } : constraints)
   }
 
   function addAvoid(event: FormEvent) {
@@ -81,6 +92,14 @@ export function AllergyExclusions({
   function removeAvoid(term: string) {
     update({ ...constraints, avoid: constraints.avoid.filter((existing) => existing !== term) })
   }
+
+  useEffect(() => {
+    if (checkNonce === 0 || checkNonce === seenNonce.current) return
+    seenNonce.current = checkNonce
+    void runCheck()
+    // The nonce is the request. runCheck closes over the list from this render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [checkNonce])
 
   /** Ask the backend for clashes. Search is only unblocked by a "clear" answer. */
   async function runCheck() {
@@ -104,21 +123,37 @@ export function AllergyExclusions({
     }
   }
 
-  const anyConstraints = hasConstraints(constraints)
   const allergenLabels = ALLERGENS.filter((a) => constraints.allergens.includes(a.id)).map(
     (a) => a.label,
   )
 
   return (
-    <section ref={cardRef} className="card" aria-labelledby="constraints-heading">
+    <section className="card" aria-labelledby="constraints-heading">
       <h2 id="constraints-heading">Allergies and foods to avoid</h2>
-      <p>
-        Any recipe that lists one of these will be left out, even if it’s a
-        great match.
-      </p>
+      <p>We’ll skip recipes with these ingredients. Double-check any recipe before cooking.</p>
+
+      {check.status === 'blocked' ? (
+        <div className="clash-banner" role="alert">
+          <h3>Ingredient clash</h3>
+          <p>
+            {check.conflicts.map((conflict) => conflict.ingredient).join(', ')}{' '}
+            {check.conflicts.length === 1 ? 'clashes' : 'clash'} with an allergy or a food to
+            avoid. Remove {check.conflicts.length === 1 ? 'it' : 'them'}, or change the allergy,
+            before continuing.
+          </p>
+        </div>
+      ) : null}
 
       <fieldset className="allergen-grid">
         <legend>Allergies</legend>
+        <label className="candidate-check">
+          <input
+            type="checkbox"
+            checked={noAllergies}
+            onChange={(event) => chooseNoAllergies(event.target.checked)}
+          />
+          No allergies
+        </label>
         {ALLERGENS.map((allergen) => (
           <label key={allergen.id} className="candidate-check">
             <input
@@ -176,38 +211,11 @@ export function AllergyExclusions({
         full recipe.
       </p>
 
-      <button
-        type="button"
-        className="primary-action constraints-action"
-        disabled={check.status === 'checking'}
-        onClick={runCheck}
-      >
-        {check.status === 'checking'
-          ? 'Checking…'
-          : anyConstraints
-            ? 'Check and continue'
-            : 'Continue with no allergies or foods to avoid'}
-      </button>
-
       <div aria-live="polite">
         {check.status === 'failed' ? (
           <p className="photo-error" role="alert">
             {check.message}
           </p>
-        ) : null}
-
-        {check.status === 'blocked' ? (
-          <div className="photo-error" role="alert">
-            <ul>
-              {check.conflicts.map((conflict) => (
-                <li key={conflict.ingredient}>{conflictMessage(conflict)}</li>
-              ))}
-            </ul>
-            <p>
-              Remove {check.conflicts.length === 1 ? 'it' : 'them'} from your
-              ingredients above, or change your allergies and foods to avoid.
-            </p>
-          </div>
         ) : null}
 
         {check.status === 'clear' ? (
