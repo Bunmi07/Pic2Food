@@ -25,6 +25,7 @@ import {
   type RecipeSearchResult,
 } from '../recipeSearch'
 import { requestExplanations, type Explanation } from '../recipeExplanations'
+import { prefersReducedMotion } from '../theme'
 
 type RecipeResultsProps = {
   ingredients: ReadyIngredient[]
@@ -57,7 +58,10 @@ export function RecipeResults({ ingredients, constraints }: RecipeResultsProps) 
   }, [ingredients, constraints, attempt])
 
   useEffect(() => {
-    cardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+    cardRef.current?.scrollIntoView({
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+      block: 'nearest',
+    })
   }, [])
 
   function retry() {

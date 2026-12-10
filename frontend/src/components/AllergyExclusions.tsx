@@ -9,6 +9,7 @@
  * check is clear (onClearedChange); only a clear check starts recipe search.
  */
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { prefersReducedMotion } from '../theme'
 import {
   ALLERGENS,
   addAvoidTerm,
@@ -48,7 +49,10 @@ export function AllergyExclusions({
   const [avoidDraft, setAvoidDraft] = useState('')
 
   useEffect(() => {
-    cardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+    cardRef.current?.scrollIntoView({
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+      block: 'nearest',
+    })
   }, [])
 
   function update(next: UserConstraints) {

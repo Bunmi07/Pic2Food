@@ -1,76 +1,173 @@
 /*
- * Layout and component styles for every screen. Use the color variables
- * from index.css; never hard-code a color here, or theming and contrast
- * checks will miss it.
+ * Layout and component styles for the single page. Colors, type, space, and
+ * motion come only from the variables in index.css.
  */
 .app {
-  max-width: 42rem;
+  max-width: var(--column);
   margin: 0 auto;
-  padding: 1.25rem 1.1rem 3rem;
-  /* Don't let the browser reinsert a card just to keep the scroll position. */
+  padding: var(--space-5) var(--space-4) var(--space-7);
   overflow-anchor: none;
 }
 
-.top h1 {
-  font-size: 1.65rem;
-  line-height: 1.2;
-  margin: 0.2rem 0 1.1rem;
+.top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+
+.top-copy {
+  min-width: 0;
+}
+
+.top h1,
+.access-code h1 {
+  font: var(--hero);
+  margin: var(--space-1) 0 0;
 }
 
 .eyebrow {
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  font-size: 0.72rem;
-  color: var(--accent-text);
   margin: 0;
+  font: var(--caption);
+  color: var(--accent-text);
+  text-transform: uppercase;
+}
+
+.theme-switch {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  border: var(--line) solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--field);
+  color: var(--ink);
+  font: var(--caption);
+  cursor: pointer;
+  transition:
+    background-color var(--motion-state),
+    color var(--motion-state),
+    border-color var(--motion-state);
+}
+
+.icon {
+  width: var(--icon);
+  height: var(--icon);
+  flex: none;
+}
+
+.icon-sm {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
 }
 
 .card {
   background: var(--card);
-  border-radius: var(--radius);
-  padding: 1rem;
-  margin-bottom: 0.9rem;
+  border-radius: var(--radius-xl);
+  padding: var(--space-4);
+  margin-bottom: var(--space-4);
+  transition:
+    background-color var(--motion-panel),
+    color var(--motion-panel),
+    border-color var(--motion-panel);
 }
 
 .card h2 {
-  font-size: 1.05rem;
-  margin: 0 0 0.6rem;
+  font: var(--title);
+  margin: 0 0 var(--space-3);
+}
+
+.card h3,
+.inventory h3,
+.recipe-body h3 {
+  font: var(--title);
+  margin: 0 0 var(--space-2);
+}
+
+.card h4,
+.recipe-body h4,
+.card .recipe-why h4 {
+  font: var(--label);
+  margin: var(--space-4) 0 var(--space-1);
+}
+
+.recipe-why h4 {
+  margin-top: 0;
 }
 
 .card p,
 .card li {
   color: var(--muted);
-  font-size: 0.95rem;
-  line-height: 1.45;
+  font: var(--body);
 }
 
 .card p {
-  margin: 0 0 0.75rem;
+  margin: 0 0 var(--space-3);
 }
 
 .card ul {
   margin: 0;
-  padding-left: 1.15rem;
+  padding-left: var(--space-5);
 }
 
 .card li {
-  margin-bottom: 0.4rem;
+  margin-bottom: var(--space-2);
 }
 
-.hint {
+.tip-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.card .tip-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin: 0;
+  color: var(--ink);
+}
+
+.tip-list .icon {
+  color: var(--accent);
+  margin-top: var(--space-1);
+}
+
+.hint,
+.card .hint,
+.card .recipe-meta,
+.card .candidate-note,
+.candidate-tag,
+.guess-list legend {
   color: var(--muted);
-  font-size: 0.88rem;
-  margin: 0.75rem 0 0;
+  font: var(--caption);
+}
+
+.hint,
+.card .hint {
+  margin: var(--space-3) 0 0;
+}
+
+.card .candidate-note {
+  flex: 1 1 auto;
+  margin: var(--space-2) 0 0;
 }
 
 .preview {
-  min-height: 180px;
-  border-radius: 14px;
+  min-height: calc(var(--space-7) * 4);
+  border: var(--line) solid var(--border);
+  border-radius: var(--radius-xl);
   background: var(--field);
   display: grid;
   place-items: center;
   overflow: hidden;
-  margin-bottom: 0.8rem;
+  margin-bottom: var(--space-4);
 }
 
 .preview img {
@@ -80,85 +177,102 @@
 
 .preview.empty p {
   color: var(--muted);
-  padding: 1rem;
+  padding: var(--space-4);
   text-align: center;
   margin: 0;
-  font-size: 0.95rem;
-  line-height: 1.45;
+  font: var(--body);
 }
 
 .photo-input {
   position: absolute;
-  width: 1px;
-  height: 1px;
+  width: var(--line);
+  height: var(--line);
   padding: 0;
-  margin: -1px;
+  margin: calc(var(--line) * -1);
   overflow: hidden;
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
 }
 
-.photo-actions {
+.photo-actions,
+.add-ingredient-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.55rem;
+  gap: var(--space-3);
 }
 
 .photo-pick,
-.photo-remove {
-  flex: 1 1 auto;
-  text-align: center;
-  border: 0;
-  border-radius: 999px;
-  padding: 0.85rem 1rem;
-  font-size: 1rem;
-  font-weight: 600;
+.photo-remove,
+.primary-action,
+.text-action,
+.theme-switch {
   cursor: pointer;
 }
 
-.photo-pick {
+.photo-pick,
+.photo-remove,
+.primary-action {
+  flex: 1 1 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  text-align: center;
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  font: var(--label);
+  transition:
+    background-color var(--motion-state),
+    color var(--motion-state),
+    border-color var(--motion-state);
+}
+
+.photo-pick,
+.primary-action {
+  border: var(--line) solid var(--accent);
   background: var(--accent);
   color: var(--on-accent);
 }
 
-.photo-pick.disabled {
-  opacity: 0.55;
-  pointer-events: none;
-}
-
-.photo-remove:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
+.primary-action {
+  width: 100%;
+  flex: none;
 }
 
 .photo-remove {
-  background: var(--raised);
+  border: var(--line) solid var(--border);
+  background: var(--field);
   color: var(--ink);
 }
 
-.photo-error {
-  color: var(--warning-text);
-  font-size: 0.92rem;
-  margin: 0.75rem 0 0;
-  line-height: 1.4;
+.photo-pick.disabled,
+.photo-remove:disabled,
+.primary-action:disabled {
+  border-color: var(--border);
+  background: var(--field);
+  color: var(--muted);
+  cursor: not-allowed;
 }
 
-/* A photo that cannot be used. Serif so it does not blend into the hint under it. */
-.photo-problem {
-  font-family: Georgia, "Iowan Old Style", Palatino, serif;
-  font-size: 1.05rem;
-  font-weight: 600;
-  line-height: 1.45;
+.photo-pick.disabled {
+  pointer-events: none;
+}
+
+.card .photo-error {
+  margin: var(--space-4) 0 0;
+  color: var(--danger-text);
+  font: var(--emphasis);
 }
 
 .photo-card .photo-problem + .hint {
-  margin-top: 1.5rem;
+  margin-top: var(--space-5);
 }
 
-.candidate-list {
+.candidate-list,
+.card .chip-list {
   list-style: none;
-  margin: 0 0 1rem;
+  margin: 0 0 var(--space-4);
   padding: 0;
 }
 
@@ -167,217 +281,181 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.45rem;
-  padding: 0.65rem 0;
-  border-bottom: 1px solid var(--divider);
+  gap: var(--space-2);
+  padding: var(--space-3) 0;
+  border-bottom: var(--line) solid var(--divider);
 }
 
 .candidate-main {
-  flex: 1 1 12rem;
+  flex: 1 1 auto;
   min-width: 0;
 }
 
-.candidate-check {
+.candidate-check,
+.guess-option {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: var(--space-3);
   color: var(--ink);
-  font-size: 1rem;
+  font: var(--body);
 }
 
-.candidate-check input[type='checkbox'] {
-  width: 1.2rem;
-  height: 1.2rem;
+.candidate-check:has(input:disabled) {
+  color: var(--muted);
+}
+
+input[type='checkbox'],
+input[type='radio'] {
+  appearance: none;
+  width: var(--icon);
+  height: var(--icon);
+  margin: 0;
   flex: none;
-  accent-color: var(--accent);
+  border: var(--line) solid var(--border);
+  background: var(--card);
+  display: grid;
+  place-items: center;
 }
 
-.candidate-check input[type='checkbox']:disabled {
-  opacity: 0.4;
+input[type='checkbox'] {
+  border-radius: var(--radius-sm);
+}
+
+input[type='radio'] {
+  border-radius: var(--radius-pill);
+}
+
+input[type='checkbox']:checked,
+input[type='radio']:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+input[type='checkbox']:checked::after {
+  content: "";
+  width: var(--space-2);
+  height: var(--space-1);
+  border-left: var(--line-strong) solid var(--on-accent);
+  border-bottom: var(--line-strong) solid var(--on-accent);
+  transform: rotate(-45deg);
+  margin-bottom: var(--space-1);
+}
+
+input[type='radio']:checked {
+  background: var(--card);
+}
+
+input[type='radio']:checked::after {
+  content: "";
+  width: var(--space-3);
+  height: var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+}
+
+input[type='checkbox']:disabled {
+  background: var(--field);
 }
 
 .guess-list {
   border: 0;
-  margin: 0.5rem 0 0 1.85rem;
+  margin: var(--space-2) 0 0 var(--space-6);
   padding: 0;
 }
 
 .guess-list legend {
-  color: var(--muted);
-  font-size: 0.88rem;
-  margin-bottom: 0.35rem;
+  margin-bottom: var(--space-2);
   padding: 0;
 }
 
 .guess-option {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  color: var(--ink);
-  font-size: 0.95rem;
-  padding: 0.25rem 0;
+  padding: var(--space-1) 0;
 }
 
-.guess-option input {
-  accent-color: var(--accent);
-}
-
-.card .candidate-note {
-  flex: 1 1 12rem;
-  color: var(--muted);
-  font-size: 0.88rem;
-  margin: 0.35rem 0 0;
-}
-
-.candidate-edit {
+.candidate-edit,
+.add-ingredient-row input,
+.access-code input {
   flex: 1 1 auto;
   min-width: 0;
-  font: inherit;
+  width: 100%;
+  font: var(--body);
   color: var(--ink);
   background: var(--field);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 0.45rem 0.6rem;
+  border: var(--line) solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-3) var(--space-4);
 }
 
 .candidate-row-actions {
   display: flex;
-  gap: 0.35rem;
+  gap: var(--space-2);
 }
 
 .text-action {
   background: none;
   border: 0;
   color: var(--accent-text);
-  font-size: 0.88rem;
-  font-weight: 600;
-  cursor: pointer;
-  padding: 0.35rem 0.2rem;
-}
-
-.candidate-tag {
-  color: var(--muted);
-  font-size: 0.82rem;
+  font: var(--label);
+  padding: var(--space-2) var(--space-1);
 }
 
 .add-ingredient {
-  margin: 0.5rem 0 1rem;
+  margin: var(--space-2) 0 var(--space-4);
 }
 
-.add-ingredient label {
+.add-ingredient label,
+.access-code label,
+.allergen-grid legend {
   display: block;
-  margin-bottom: 0.4rem;
-  font-size: 0.92rem;
-}
-
-.add-ingredient-row {
-  display: flex;
-  gap: 0.55rem;
-}
-
-.add-ingredient-row input {
-  flex: 1 1 auto;
-  font: inherit;
+  margin-bottom: var(--space-2);
   color: var(--ink);
-  background: var(--field);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 0.75rem 0.8rem;
-}
-
-.primary-action {
-  width: 100%;
-  border: 0;
-  border-radius: 999px;
-  padding: 0.9rem 1rem;
-  font-size: 1rem;
-  font-weight: 600;
-  cursor: pointer;
-  background: var(--accent);
-  color: var(--on-accent);
-}
-
-.access-code h1 {
-  font-size: 1.35rem;
-  line-height: 1.3;
-  margin: 0.2rem 0 0.8rem;
-}
-
-.access-code label {
-  display: block;
-  margin-bottom: 0.4rem;
-  color: var(--muted);
+  font: var(--label);
 }
 
 .access-code input {
-  width: 100%;
-  font: inherit;
-  color: var(--ink);
-  background: var(--field);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 0.75rem 0.8rem;
-  margin-bottom: 0.9rem;
+  margin-bottom: var(--space-4);
 }
 
-.primary-action:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+.constraints-action {
+  margin-top: var(--space-4);
 }
 
 .inventory {
-  margin-top: 1rem;
-  padding-top: 0.85rem;
-  border-top: 1px solid var(--divider);
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: var(--line) solid var(--divider);
 }
 
-.inventory h3 {
-  margin: 0 0 0.35rem;
-  font-size: 1rem;
+.inventory ul {
+  margin: var(--space-2) 0 0;
+  padding-left: var(--space-5);
 }
 
 .allergen-grid {
   border: 0;
-  margin: 0 0 0.5rem;
+  margin: 0 0 var(--space-2);
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
-  gap: 0.55rem 0.75rem;
-}
-
-.allergen-grid legend {
-  font-size: 0.92rem;
-  margin-bottom: 0.5rem;
-  padding: 0;
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--space-7) * 3), 1fr));
+  gap: var(--space-3) var(--space-4);
 }
 
 .card .chip-list {
-  list-style: none;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.45rem;
-  margin: 0 0 0.75rem;
-  padding: 0;
+  gap: var(--space-2);
 }
 
 .card .chip {
   display: flex;
   align-items: center;
-  gap: 0.2rem;
+  gap: var(--space-1);
   margin: 0;
-  padding: 0.2rem 0.3rem 0.2rem 0.75rem;
-  border-radius: 999px;
+  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
   background: var(--field);
   color: var(--ink);
-}
-
-.constraints-action {
-  margin-top: 1rem;
-}
-
-.inventory ul {
-  margin: 0.5rem 0 0;
-  padding-left: 1.15rem;
+  font: var(--caption);
 }
 
 .card a {
@@ -385,9 +463,9 @@
 }
 
 .recipe-card {
-  margin: 1rem 0;
-  border: 1px solid var(--border);
-  border-radius: 14px;
+  margin: var(--space-4) 0;
+  border: var(--line) solid var(--border);
+  border-radius: var(--radius-xl);
   overflow: hidden;
 }
 
@@ -399,74 +477,62 @@
 }
 
 .recipe-body {
-  padding: 0.85rem 1rem 1rem;
-}
-
-.recipe-body h3 {
-  margin: 0 0 0.3rem;
-  font-size: 1.1rem;
-}
-
-.recipe-body h4 {
-  margin: 0.85rem 0 0.25rem;
-  font-size: 0.95rem;
+  padding: var(--space-4);
 }
 
 .card .recipe-meta {
-  margin: 0 0 0.25rem;
-  font-size: 0.9rem;
-  color: var(--muted);
+  margin: 0 0 var(--space-1);
 }
 
 .card .badge {
   display: inline-block;
-  margin: 0.5rem 0 0;
-  padding: 0.15rem 0.6rem;
-  border-radius: 999px;
-  background: var(--raised);
+  margin: var(--space-2) 0 0;
+  padding: var(--space-1) var(--space-3);
+  border: var(--line) solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--field);
   color: var(--ink);
-  font-size: 0.85rem;
+  font: var(--caption);
 }
 
 .card .recipe-warning {
-  margin: 0.75rem 0 0;
-  padding: 0.6rem 0.75rem;
-  border: 1px solid var(--warning-text);
-  border-radius: 10px;
-  color: var(--warning-text);
-  font-size: 0.92rem;
+  margin: var(--space-3) 0 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--danger-bg);
+  color: var(--on-danger-bg);
+  font: var(--caption);
 }
 
 .recipe-why {
-  margin-top: 0.75rem;
-  padding: 0.6rem 0.75rem;
-  border-radius: 10px;
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
   background: var(--field);
-}
-
-.recipe-why h4 {
-  margin-top: 0;
 }
 
 .card .recipe-why p {
   margin: 0;
+  color: var(--ink);
 }
 
 .card .recipe-why .hint {
-  margin-top: 0.35rem;
+  margin-top: var(--space-2);
 }
 
-.swap-note {
+.card .swap-note {
   display: block;
-  font-size: 0.88rem;
-  color: var(--warning-text);
+  margin-top: var(--space-1);
+  font: var(--caption);
+  color: var(--accent-text);
 }
 
 .recipe-details {
-  margin-top: 0.85rem;
+  margin-top: var(--space-4);
 }
 
 .recipe-details summary {
   cursor: pointer;
   color: var(--accent-text);
+  font: var(--label);
 }

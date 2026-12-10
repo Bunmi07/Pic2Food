@@ -16,8 +16,10 @@ import './App.css'
 import { AllergyExclusions } from './components/AllergyExclusions'
 import { IngredientConfirmation } from './components/IngredientConfirmation'
 import { NormalizedInventory, type NameMatch } from './components/NormalizedInventory'
+import { IconEye, IconGrid, IconSun } from './components/icons'
 import { PhotoCapture, type SelectedPhoto } from './components/PhotoCapture'
 import { RecipeResults } from './components/RecipeResults'
+import { ThemeSwitch } from './components/ThemeSwitch'
 import {
   rowsFromCandidates,
   type CandidateRow,
@@ -164,8 +166,11 @@ function App() {
   return (
     <main className="app">
       <header className="top">
-        <p className="eyebrow">Pic2Food</p>
-        <h1>What’s in the fridge. What you can actually cook.</h1>
+        <div className="top-copy">
+          <p className="eyebrow">Pic2Food</p>
+          <h1>What’s in the fridge. What you can actually cook.</h1>
+        </div>
+        <ThemeSwitch />
       </header>
 
       <section className="card" aria-labelledby="photo-guidance-heading">
@@ -175,12 +180,21 @@ function App() {
           guesses from a photo; you confirm what you actually have before any
           recipes are retrieved.
         </p>
-        <ul>
-          <li>Use good lighting.</li>
-          <li>Spread ingredients out where you can.</li>
+        <ul className="tip-list">
           <li>
-            Avoid shooting through closed packaging or items hidden behind other
-            objects.
+            <IconSun />
+            <span>Use good lighting.</span>
+          </li>
+          <li>
+            <IconGrid />
+            <span>Spread ingredients out where you can.</span>
+          </li>
+          <li>
+            <IconEye />
+            <span>
+              Avoid shooting through closed packaging or items hidden behind other
+              objects.
+            </span>
           </li>
         </ul>
       </section>

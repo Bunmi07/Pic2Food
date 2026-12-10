@@ -1,24 +1,145 @@
 /*
- * Global styles and the color palette. Every color in the app comes from
- * these variables, so a light theme later only needs to redefine them.
- * Contrast (WCAG AA) is checked against --card: text needs 4.5:1, control
- * edges and icons 3:1. Re-check ratios whenever a value changes.
+ * Global styles and the visual tokens. Every color, type size, space, radius,
+ * and motion time lives here so components never hard-code them.
+ * Light is the default. Dark follows the device until the user picks a theme,
+ * which sets data-theme on the html element.
+ * Contrast (WCAG AA) is checked against the surface each pair sits on:
+ * text needs 4.5:1, control edges and icons 3:1.
  */
 :root {
-  --bg: #1a1512;
-  --card: #2a221d;
-  --field: #3a3029;
-  --raised: #4a3c34;
-  --divider: #3a3029;
-  --border: #857262;
-  --ink: #f6efe8;
-  --muted: #c4b6a8;
-  --accent: #c4441d;
+  --bg: #f6fafe;
+  --card: #ffffff;
+  --field: #eaeef3;
+  --ink: #171c20;
+  --muted: #59413b;
+  --accent: #aa3009;
   --on-accent: #ffffff;
-  --accent-text: #f2825b;
-  --warning-text: #f4a261;
-  --focus: #f2825b;
-  --radius: 18px;
+  --accent-text: #aa3009;
+  --border: #8d7169;
+  --divider: #e1bfb6;
+  --success-text: #276866;
+  --danger-text: #ba1a1a;
+  --danger-bg: #ffdad6;
+  --on-danger-bg: #93000a;
+  --focus: #aa3009;
+
+  --font: "DM Sans", system-ui, sans-serif;
+  --hero: 700 36px/44px var(--font);
+  --title: 700 22px/28px var(--font);
+  --body: 400 16px/24px var(--font);
+  --emphasis: 600 16px/24px var(--font);
+  --label: 600 14px/20px var(--font);
+  --caption: 500 12px/16px var(--font);
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-pill: 9999px;
+
+  --icon: 20px;
+  --icon-sm: 16px;
+  --line: 1px;
+  --line-strong: 2px;
+  --column: 576px;
+
+  --motion-state: 140ms ease-out;
+  --motion-panel: 220ms cubic-bezier(0.2, 0, 0, 1);
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #0f1417;
+    --card: #1b2024;
+    --field: #262b2e;
+    --ink: #dfe3e7;
+    --muted: #e1bfb6;
+    --accent: #ffb5a1;
+    --on-accent: #601400;
+    --accent-text: #ffb5a1;
+    --border: #a88a82;
+    --divider: #59413b;
+    --success-text: #93d2cf;
+    --danger-text: #ffb4ab;
+    --danger-bg: #93000a;
+    --on-danger-bg: #ffdad6;
+    --focus: #ffb5a1;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme='dark'] {
+  --bg: #0f1417;
+  --card: #1b2024;
+  --field: #262b2e;
+  --ink: #dfe3e7;
+  --muted: #e1bfb6;
+  --accent: #ffb5a1;
+  --on-accent: #601400;
+  --accent-text: #ffb5a1;
+  --border: #a88a82;
+  --divider: #59413b;
+  --success-text: #93d2cf;
+  --danger-text: #ffb4ab;
+  --danger-bg: #93000a;
+  --on-danger-bg: #ffdad6;
+  --focus: #ffb5a1;
+  color-scheme: dark;
+}
+
+@media (max-width: 600px) {
+  :root {
+    --hero: 700 28px/36px var(--font);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-state: 0s linear;
+    --motion-panel: 0s linear;
+  }
+}
+
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/dm-sans-400.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/dm-sans-500.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/dm-sans-600.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/dm-sans-700.woff2") format("woff2");
 }
 
 * {
@@ -32,9 +153,16 @@ body {
 }
 
 body {
-  font-family: "Segoe UI", system-ui, sans-serif;
+  font: var(--body);
   background: var(--bg);
   color: var(--ink);
+  transition: background-color var(--motion-state), color var(--motion-state);
+}
+
+button,
+input,
+textarea {
+  font: inherit;
 }
 
 #root {
@@ -47,6 +175,6 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
+  outline: var(--line-strong) solid var(--focus);
+  outline-offset: var(--space-1);
 }

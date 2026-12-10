@@ -9,6 +9,7 @@
 import { useEffect, useId, useRef, useState, type ChangeEvent } from 'react'
 import { IMAGE_ACCEPT, validateImageFile } from '../imageValidation'
 import { ImagePrepareError, prepareImageFile } from '../prepareImage'
+import { IconCamera } from './icons'
 
 export type SelectedPhoto = {
   file: File
@@ -131,6 +132,7 @@ export function PhotoCapture({ onPhotoChange }: PhotoCaptureProps) {
           className={`photo-pick${isPreparing ? ' disabled' : ''}`}
           aria-disabled={isPreparing}
         >
+          {isPreparing ? null : <IconCamera />}
           {isPreparing
             ? 'Preparing photo…'
             : photo
