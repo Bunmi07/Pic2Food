@@ -13,7 +13,7 @@
  * App remounts this card whenever the ingredients or constraints change, so
  * results are never stale.
  */
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { UserConstraints } from '../constraints'
 import type { ReadyIngredient } from '../normalizeInventory'
 import {
@@ -25,8 +25,6 @@ import {
   type RecipeSearchResult,
 } from '../recipeSearch'
 import { requestExplanations, type Explanation } from '../recipeExplanations'
-import { prefersReducedMotion } from '../theme'
-
 type RecipeResultsProps = {
   ingredients: ReadyIngredient[]
   constraints: UserConstraints
@@ -35,7 +33,6 @@ type RecipeResultsProps = {
 type SearchState = { status: 'loading' } | RecipeSearchResult
 
 export function RecipeResults({ ingredients, constraints }: RecipeResultsProps) {
-  const cardRef = useRef<HTMLElement>(null)
   const [attempt, setAttempt] = useState(0)
   const [state, setState] = useState<SearchState>({ status: 'loading' })
   const [explanations, setExplanations] = useState<Map<string, Explanation> | null>(null)
@@ -57,13 +54,6 @@ export function RecipeResults({ ingredients, constraints }: RecipeResultsProps) 
     }
   }, [ingredients, constraints, attempt])
 
-  useEffect(() => {
-    cardRef.current?.scrollIntoView({
-      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
-      block: 'nearest',
-    })
-  }, [])
-
   function retry() {
     setState({ status: 'loading' })
     setExplanations(null)
@@ -71,7 +61,7 @@ export function RecipeResults({ ingredients, constraints }: RecipeResultsProps) 
   }
 
   return (
-    <section ref={cardRef} className="card" aria-labelledby="recipes-heading" aria-live="polite">
+    <section className="card" aria-labelledby="recipes-heading" aria-live="polite">
       <h2 id="recipes-heading">{heading(state)}</h2>
 
       {'status' in state && state.status === 'loading' ? (
@@ -84,7 +74,7 @@ export function RecipeResults({ ingredients, constraints }: RecipeResultsProps) 
             {state.message}
           </p>
           {state.canRetry ? (
-            <button type="button" className="primary-action" onClick={retry}>
+            <button type="button" className="text-action" onClick={retry}>
               Try again
             </button>
           ) : null}
@@ -101,17 +91,13 @@ export function RecipeResults({ ingredients, constraints }: RecipeResultsProps) 
           ) : null}
 
           {state.status === 'no_match' ? (
-            <>
+            <div className="next-step">
+              <h3>Helpful next step</h3>
               <p>
-                We couldn’t find a recipe that’s close enough to what you have.
-                You could:
+                Go back to add other ingredients you have (like pasta, rice or beans), or take a
+                wider photo of your fridge.
               </p>
-              <ul>
-                <li>Add ingredients you have that weren’t in the photo (above).</li>
-                <li>Take another photo with more of your food in it.</li>
-                <li>Remove a food to avoid if it isn’t essential to you.</li>
-              </ul>
-            </>
+            </div>
           ) : null}
 
           {state.notFound.length > 0 ? (
@@ -147,7 +133,7 @@ function heading(state: SearchState): string {
   if (!('ok' in state) || !state.ok) return 'Recipes'
   if (state.status === 'supported') return 'Recipes you can make'
   if (state.status === 'near_match') return 'Close matches'
-  return 'No good match yet'
+  return 'No good match this time'
 }
 
 type RecipeCardProps = { recipe: Recipe; near: boolean; explanation?: Explanation }
@@ -180,11 +166,7 @@ function RecipeCard({ recipe, near, explanation }: RecipeCardProps) {
           ) : null}
         </p>
 
-        {near ? (
-          <p className="badge">
-            Needs {recipe.missing.length} more ingredient{recipe.missing.length === 1 ? '' : 's'}
-          </p>
-        ) : null}
+        <p className={near ? 'match-close' : 'match-good'}>{near ? 'Close match' : 'Good match'}</p>
 
         <div className="recipe-why">
           <h4>Why this fits you</h4>

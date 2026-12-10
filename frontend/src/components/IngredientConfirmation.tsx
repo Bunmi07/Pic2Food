@@ -1,22 +1,22 @@
 /**
  * The ingredient checklist where the user decides what they actually have.
  *
- * Detected guesses start unchecked. The user checks, corrects, removes, or
- * adds items, then presses Confirm. Only checked items become the confirmed
- * inventory. Ambiguous items need a guess picked before they can be checked,
- * and items the model couldn't narrow down point the user to manual entry.
+ * Detected guesses start unchecked. Checking a row adds that ingredient.
+ * Edit changes the name. Unchecked guesses are left out. Ambiguous items
+ * need a guess picked before they can be checked, and items the model
+ * couldn't narrow down point the user to manual entry.
  * Each action is logged as its own evaluation event.
  */
-import { useId, useState, type FormEvent } from 'react'
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import {
   canConfirmRow,
   confirmationEvents,
-  countConfirmedRows,
   createConfirmedInventory,
   createManualRow,
   type CandidateRow,
   type ConfirmedInventory,
 } from '../confirmedInventory'
+import { addedRows, confirmationComplete } from '../flow'
 import { logEvaluationEvent } from '../eventLog'
 import type { CandidateSource } from '../loadIngredientCandidates'
 
@@ -39,17 +39,54 @@ export function IngredientConfirmation({
   const [addValue, setAddValue] = useState('')
   const [editingId, setEditingId] = useState<string | null>(null)
   const [confirmError, setConfirmError] = useState<string | null>(null)
+  const confirmedSignature = useRef<string | null>(null)
+  const onInventoryChangeRef = useRef(onInventoryChange)
+  onInventoryChangeRef.current = onInventoryChange
 
-  const confirmedCount = countConfirmedRows(rows)
+  /**
+   * A check adds that ingredient immediately. Later checks and edits update
+   * the same list. Unchecking the last one clears it. Events are logged only
+   * for names that were not already added.
+   */
+  useEffect(() => {
+    const added = addedRows(rows)
+    if (added.length === 0) {
+      if (confirmedSignature.current !== null) {
+        confirmedSignature.current = null
+        onInventoryChangeRef.current(null)
+      }
+      return
+    }
+    const signature = added.map((row) => `${row.id}:${row.name.trim()}`).join('|')
+    if (confirmedSignature.current === signature) return
+    const previousKeys = new Set(
+      confirmedSignature.current ? confirmedSignature.current.split('|') : [],
+    )
+    confirmedSignature.current = signature
+    const result = createConfirmedInventory(rows)
+    if (!result.ok) {
+      setConfirmError(result.message)
+      onInventoryChangeRef.current(null)
+      return
+    }
+    const fresh = {
+      ingredients: result.inventory.ingredients.filter(
+        (item) => !previousKeys.has(`${item.candidateId}:${item.name}`),
+      ),
+    }
+    for (const event of confirmationEvents(fresh)) {
+      logEvaluationEvent(event)
+    }
+    setConfirmError(null)
+    onInventoryChangeRef.current(result.inventory)
+  }, [rows])
 
   function updateRow(id: string, patch: Partial<CandidateRow>) {
-    onInventoryChange(null)
     setConfirmError(null)
     onRowsChange(rows.map((row) => (row.id === id ? { ...row, ...patch } : row)))
   }
 
   function removeRow(row: CandidateRow) {
-    onInventoryChange(null)
     setConfirmError(null)
     if (editingId === row.id) {
       setEditingId(null)
@@ -76,25 +113,12 @@ export function IngredientConfirmation({
       candidateId: row.id,
       name: row.name,
     })
-    onInventoryChange(null)
     setConfirmError(null)
     onRowsChange([...rows, row])
     setAddValue('')
   }
 
-  function confirmInventory() {
-    const result = createConfirmedInventory(rows)
-    if (!result.ok) {
-      setConfirmError(result.message)
-      onInventoryChange(null)
-      return
-    }
-    for (const event of confirmationEvents(result.inventory)) {
-      logEvaluationEvent(event)
-    }
-    setConfirmError(null)
-    onInventoryChange(result.inventory)
-  }
+  const listComplete = confirmationComplete(rows)
 
   return (
     <section className="card" aria-labelledby="candidate-heading">
@@ -103,7 +127,7 @@ export function IngredientConfirmation({
         {source === 'fixture'
           ? 'These are guesses from a saved sample list, not a live look at your photo.'
           : 'These are guesses from your photo, not facts — some may be wrong or missing.'}{' '}
-        Check each item you actually have. Unchecked items will not be used.
+        Check an ingredient to add it. Unchecked guesses are left out.
       </p>
 
       {rows.length === 0 ? (
@@ -124,6 +148,11 @@ export function IngredientConfirmation({
                       type="checkbox"
                       checked={row.confirmed}
                       disabled={!canConfirmRow(row)}
+                      aria-label={
+                        row.name.trim()
+                          ? `Add ${row.name.trim()}`
+                          : 'Add this ingredient'
+                      }
                       onChange={(event) =>
                         updateRow(row.id, { confirmed: event.target.checked })
                       }
@@ -164,7 +193,7 @@ export function IngredientConfirmation({
                         </label>
                       ))}
                       <p className="candidate-note">
-                        None of these? Use Correct to type it.
+                        None of these? Use Edit to type it.
                       </p>
                     </fieldset>
                   ) : null}
@@ -182,7 +211,7 @@ export function IngredientConfirmation({
                       )
                     }
                   >
-                    {editingId === row.id ? 'Done' : 'Correct'}
+                    {editingId === row.id ? 'Done' : 'Edit'}
                   </button>
                 ) : null}
                 <button
@@ -213,16 +242,13 @@ export function IngredientConfirmation({
         </div>
       </form>
 
-      <button
-        type="button"
-        className="primary-action"
-        onClick={confirmInventory}
-        disabled={confirmedCount === 0}
-      >
-        {confirmedCount === 0
-          ? 'Check ingredients to confirm'
-          : `Confirm ${confirmedCount} ingredient${confirmedCount === 1 ? '' : 's'}`}
-      </button>
+      {listComplete ? null : (
+        <p className="hint">
+          {addedRows(rows).length === 0
+            ? 'Check an ingredient to add it.'
+            : 'Remove the note above before continuing.'}
+        </p>
+      )}
 
       {confirmError ? (
         <p className="photo-error" role="alert">
@@ -232,9 +258,8 @@ export function IngredientConfirmation({
 
       {inventory ? (
         <p className="hint">
-          Confirmed {inventory.ingredients.length} ingredient
-          {inventory.ingredients.length === 1 ? '' : 's'}. Changing the list
-          above will ask you to confirm again.
+          Added {inventory.ingredients.length} ingredient
+          {inventory.ingredients.length === 1 ? '' : 's'}.
         </p>
       ) : null}
     </section>

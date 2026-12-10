@@ -98,9 +98,7 @@ export function PhotoCapture({ onPhotoChange }: PhotoCaptureProps) {
   }
 
   return (
-    <section className="card photo-card" aria-labelledby="photo-capture-heading">
-      <h2 id="photo-capture-heading">Your ingredient photo</h2>
-
+    <section className="card photo-card" aria-label="Your ingredient photo">
       <div
         className={`preview${photo ? '' : ' empty'}`}
         aria-live="polite"
@@ -160,13 +158,11 @@ export function PhotoCapture({ onPhotoChange }: PhotoCaptureProps) {
       {photo ? (
         <p className="hint">
           Photo is prepared in memory with metadata removed and size reduced.
-          Check each guess below that you actually have, then confirm.
         </p>
       ) : (
         <p className="hint">
           Prefer JPEG or PNG. On iPhone, “Take photo” usually works; library
-          HEIC files often cannot be prepared in the browser. After a photo is
-          ready, check each guess you actually have.
+          HEIC files often cannot be prepared in the browser.
         </p>
       )}
     </section>

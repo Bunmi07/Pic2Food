@@ -8,6 +8,7 @@ import {
   ALLERGENS,
   addAvoidTerm,
   conflictMessage,
+  allergyAnswered,
   hasConstraints,
   MAX_AVOID_TERMS,
   NO_CONSTRAINTS,
@@ -34,6 +35,12 @@ test('adds trimmed foods to avoid and skips blanks and duplicates', () => {
 test('stops adding at the limit', () => {
   const full = Array.from({ length: MAX_AVOID_TERMS }, (_, i) => `food ${i}`)
   assert.equal(addAvoidTerm(full, 'one more'), full)
+})
+
+test('an empty allergy list is not an answer until the user chooses none', () => {
+  assert.equal(allergyAnswered(false, []), false)
+  assert.equal(allergyAnswered(true, []), true)
+  assert.equal(allergyAnswered(false, ['egg']), true)
 })
 
 test('knows when the user set nothing', () => {

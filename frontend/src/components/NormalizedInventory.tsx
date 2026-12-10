@@ -2,7 +2,8 @@
  * The "Ready for recipe search" card shown after the user confirms.
  *
  * App has already asked once for a standard name for each confirmed
- * ingredient. This card shows that answer. It asks the user to pick a
+ * ingredient. This card shows that answer, including the pantry staples the
+ * search will assume. It asks the user to pick a
  * meaning for ambiguous names, and flags names we don't recognize (they're
  * kept as typed). It does not ask the server again. Only when every choice
  * is made does it show the final list and hand it to App (onReadyChange).
@@ -13,6 +14,7 @@ import {
   type NormalizationResult,
   type ReadyIngredient,
 } from '../normalizeInventory'
+import { IconInfo } from './icons'
 
 export type NameMatch =
   | { status: 'loading' }
@@ -40,6 +42,10 @@ export function NormalizedInventory({ match, onReadyChange, onRetry }: Normalize
   return (
     <section className="card" aria-labelledby="ready-heading">
       <h2 id="ready-heading">Ready for recipe search</h2>
+      <p className="staple-note">
+        <IconInfo />
+        <span>We assume you have salt, black pepper, cooking oil, and water.</span>
+      </p>
       <div aria-live="polite">
         {match.status === 'loading' ? <p>Matching ingredient names…</p> : null}
 
@@ -48,7 +54,7 @@ export function NormalizedInventory({ match, onReadyChange, onRetry }: Normalize
             <p className="photo-error" role="alert">
               {match.message}
             </p>
-            <button type="button" className="primary-action" onClick={onRetry}>
+            <button type="button" className="text-action" onClick={onRetry}>
               Try again
             </button>
           </>
@@ -124,7 +130,6 @@ function LoadedList({ results, choices, onChoose }: LoadedListProps) {
             {ready.ingredients.length} ingredient
             {ready.ingredients.length === 1 ? '' : 's'} ready
           </h3>
-          <p className="hint">Next: tell us about allergies and foods to avoid.</p>
           <ul>
             {ready.ingredients.map((item) => (
               <li key={item.name}>{item.name}</li>

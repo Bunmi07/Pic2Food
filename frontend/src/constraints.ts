@@ -66,6 +66,14 @@ export function hasConstraints(constraints: UserConstraints): boolean {
   return constraints.allergens.length > 0 || constraints.avoid.length > 0
 }
 
+/**
+ * An empty allergy list is not an answer. Find recipes waits until the user
+ * ticks an allergy or chooses no allergies. Foods to avoid do not answer it.
+ */
+export function allergyAnswered(noAllergies: boolean, allergens: readonly string[]): boolean {
+  return noAllergies || allergens.length > 0
+}
+
 /** Plain-language reason a confirmed ingredient blocks recipe search. */
 export function conflictMessage(conflict: Conflict): string {
   const why = conflict.reasons
