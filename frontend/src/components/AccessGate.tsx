@@ -5,6 +5,7 @@
  */
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { checkAccess, readAccessCode, writeAccessCode, WRONG_CODE_MESSAGE } from '../apiAccess.ts'
+import { ThemeSwitch } from './ThemeSwitch.tsx'
 
 type Gate = 'checking' | 'ready' | 'needed' | 'wrong' | 'unreachable'
 
@@ -42,8 +43,11 @@ export function AccessGate({ children }: { children: ReactNode }) {
 
   return (
     <main className="app">
-      <form className="card access-code" onSubmit={onSubmit}>
+      <header className="top">
         <p className="eyebrow">Pic2Food</p>
+        <ThemeSwitch />
+      </header>
+      <form className="card access-code" onSubmit={onSubmit}>
         <h1>Enter the access code</h1>
         {gate === 'checking' ? <p>Checking this device…</p> : null}
         {gate === 'unreachable' ? (

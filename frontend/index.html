@@ -3,8 +3,18 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#1a1512" />
+    <meta name="theme-color" content="" />
     <title>Pic2Food</title>
+    <script>
+      try {
+        var storedTheme = localStorage.getItem('pic2food.theme')
+        if (storedTheme === 'light' || storedTheme === 'dark') {
+          document.documentElement.setAttribute('data-theme', storedTheme)
+        }
+      } catch (error) {
+        /* Storage can be blocked. The device setting still applies. */
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
