@@ -2,7 +2,7 @@
 
 Pic2Food turns a photo of food you already have into a few real recipes. You confirm the ingredients first. The app does not invent a recipe.
 
-v1.0 runs on your computer. v1.1 can also run as one private server that serves the page and the API. A shared access code keeps that copy off the public internet. It is not deployed until you put the container on Render.
+v1.0 runs on your computer. v1.1 is the private server on Render: one process serves the page and the API. A shared access code keeps that copy off the public internet.
 
 ## What v1.0 does
 
@@ -63,7 +63,7 @@ The repo-root `Dockerfile` is what Render runs. The first stage builds the page 
 uvicorn server:app --host 0.0.0.0 --port $PORT
 ```
 
-On Render, create a web service from this repo using that Dockerfile. Set `OPENAI_API_KEY`, `ACCESS_CODE`, and `MEALDB_API_KEY`. Render sets `PORT`. The OpenAI key stays on the server. It is not in the page or in API responses.
+The Render service uses that Dockerfile. It is given `OPENAI_API_KEY`, `ACCESS_CODE`, and `MEALDB_API_KEY`. Render sets `PORT`. The OpenAI key stays on the server. It is not in the page or in API responses.
 
 `docker build` and `docker run` were not run here: Docker is not installed on this machine.
 

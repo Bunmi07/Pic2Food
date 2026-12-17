@@ -666,63 +666,208 @@ input[type='checkbox']:disabled {
   display: flex;
   flex: 1;
   flex-direction: column;
+  align-items: center;
   justify-content: flex-end;
-  overflow: hidden;
+  min-height: 0;
+  width: 100%;
 }
 
-.welcome-art {
+.welcome-hero {
+  position: relative;
+  width: 332px;
+  height: 332px;
+  flex: none;
+  margin: auto;
+}
+
+.welcome-item {
+  transform: rotate(var(--tilt));
+}
+
+.welcome[data-phase='cook'] .welcome-item,
+.welcome[data-phase='done'] .welcome-item {
+  transform: translate(var(--shift-x), var(--shift-y)) rotate(var(--tilt)) scale(0.3);
+  opacity: 0;
+  transition:
+    transform 600ms cubic-bezier(0.5, 0, 0.3, 1) calc(var(--order) * 25ms),
+    opacity 400ms ease calc(200ms + var(--order) * 25ms);
+}
+
+.welcome[data-phase='cook'] .welcome-counter,
+.welcome[data-phase='done'] .welcome-counter {
+  opacity: 0;
+  transition: opacity 500ms ease 300ms;
+}
+
+.welcome-flash {
+  transition: opacity 450ms ease;
+}
+
+.welcome[data-phase='shoot'] .welcome-flash {
+  opacity: 0.85;
+  transition: none;
+}
+
+.welcome[data-phase='check'] .welcome-badge,
+.welcome[data-phase='cook'] .welcome-badge,
+.welcome[data-phase='done'] .welcome-badge {
+  transform: scale(1);
+  transition: transform 300ms cubic-bezier(0.3, 1.5, 0.5, 1) calc(var(--order) * 90ms);
+}
+
+.welcome-dish {
   position: absolute;
   inset: 0;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: scale(0.6);
+}
+
+.welcome[data-phase='cook'] .welcome-dish,
+.welcome[data-phase='done'] .welcome-dish {
+  opacity: 1;
+  transform: scale(1);
+  transition:
+    opacity 500ms ease 400ms,
+    transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1) 400ms;
+}
+
+.welcome-frame {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: scale(1.1);
   pointer-events: none;
 }
 
-.welcome-art span {
-  display: block;
-  min-height: calc(var(--space-7) * 2);
-  border-radius: var(--radius-xl);
-  background: var(--field);
+.welcome[data-phase='shoot'] .welcome-frame,
+.welcome[data-phase='check'] .welcome-frame,
+.welcome[data-phase='cook'] .welcome-frame,
+.welcome[data-phase='done'] .welcome-frame {
+  transform: scale(1);
+  transition:
+    opacity 250ms ease,
+    transform 350ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.welcome-art span:nth-child(3n) {
-  background: var(--muted);
+.welcome[data-phase='shoot'] .welcome-frame,
+.welcome[data-phase='check'] .welcome-frame {
+  opacity: 1;
 }
 
-.welcome-art span:nth-child(4n) {
-  background: var(--divider);
+.welcome-frame span {
+  position: absolute;
+  width: 36px;
+  height: 36px;
+  box-sizing: border-box;
+  border: 0 solid var(--accent);
 }
 
-.welcome-art span:nth-child(5n) {
-  background: var(--accent);
+.welcome-frame span:nth-child(1) {
+  top: 0;
+  left: 0;
+  border-top-width: 2px;
+  border-left-width: 2px;
+  border-top-left-radius: 14px;
+}
+
+.welcome-frame span:nth-child(2) {
+  top: 0;
+  right: 0;
+  border-top-width: 2px;
+  border-right-width: 2px;
+  border-top-right-radius: 14px;
+}
+
+.welcome-frame span:nth-child(3) {
+  bottom: 0;
+  left: 0;
+  border-bottom-width: 2px;
+  border-left-width: 2px;
+  border-bottom-left-radius: 14px;
+}
+
+.welcome-frame span:nth-child(4) {
+  right: 0;
+  bottom: 0;
+  border-right-width: 2px;
+  border-bottom-width: 2px;
+  border-bottom-right-radius: 14px;
 }
 
 .welcome-copy {
   position: relative;
+  width: 100%;
   text-align: center;
-  padding: var(--space-6) var(--space-2) var(--space-4);
-  background: var(--bg);
+  padding: 0 var(--space-6) var(--space-4);
+}
+
+.welcome-intro {
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+.welcome[data-phase='done'] .welcome-intro {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 500ms ease,
+    transform 500ms ease;
 }
 
 .welcome-name {
-  margin: 0 0 var(--space-4);
-  font: var(--hero);
+  margin: 0 0 var(--space-3);
+  font-family: var(--font);
+  font-weight: 700;
+  font-size: 40px;
+  line-height: 44px;
+  letter-spacing: -0.5px;
   color: var(--ink);
 }
 
 .welcome-name span,
-.welcome-copy h1 span {
-  color: var(--accent);
+.screen .welcome-copy h1 span {
+  color: var(--accent-text);
 }
 
-.welcome-copy h1 {
-  font: var(--title);
+.screen .welcome-copy h1 {
+  margin: 0;
+  font-family: var(--font);
+  font-weight: 700;
+  font-size: 24px;
+  line-height: 30px;
+  letter-spacing: -0.2px;
   text-align: center;
 }
 
-.welcome-copy .hint {
-  margin-top: var(--space-3);
+.welcome-privacy {
+  margin: var(--space-4) auto 0;
+  max-width: 300px;
+  font-family: var(--font);
+  font-weight: 500;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome[data-phase] .welcome-item,
+  .welcome[data-phase] .welcome-counter,
+  .welcome[data-phase] .welcome-flash,
+  .welcome[data-phase] .welcome-frame {
+    opacity: 0;
+    transform: none;
+    transition: none;
+  }
+
+  .welcome[data-phase] .welcome-dish,
+  .welcome[data-phase] .welcome-intro {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
 
 .reading-panel,
