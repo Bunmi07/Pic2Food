@@ -4,8 +4,8 @@
  * App has already asked once for a standard name for each confirmed
  * ingredient. This card shows that answer, including the pantry staples the
  * search will assume. It asks the user to pick a
- * meaning for ambiguous names, and flags names we don't recognize (they're
- * kept as typed). It does not ask the server again. Only when every choice
+ * meaning for ambiguous names. A name with no stored synonym is shown as
+ * typed, with no extra note. It does not ask the server again. Only when every choice
  * is made does it show the final list and hand it to App (onReadyChange).
  */
 import { useState } from 'react'
@@ -111,13 +111,7 @@ function LoadedList({ results, choices, onChoose }: LoadedListProps) {
               ) : null}
 
               {result.status === 'unknown' ? (
-                <span className="candidate-check">
-                  {result.input.trim()}
-                  <span className="candidate-tag">
-                    {' '}
-                    — not in our ingredient list yet; we’ll search for it as typed.
-                  </span>
-                </span>
+                <span className="candidate-check">{result.input.trim()}</span>
               ) : null}
             </div>
           </li>
