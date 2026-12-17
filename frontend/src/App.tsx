@@ -16,6 +16,7 @@ import { IconEye, IconGrid, IconSun } from './components/icons'
 import { PhotoCapture, type SelectedPhoto } from './components/PhotoCapture'
 import { RecipeResults } from './components/RecipeResults'
 import { ScreenFrame } from './components/ScreenFrame'
+import { WelcomeScreen } from './components/WelcomeScreen'
 import {
   rowsFromCandidates,
   type CandidateRow,
@@ -325,26 +326,7 @@ function App() {
   return (
     <ScreenFrame screen={screen} onBack={back} footer={footer} footerNote={footerNote}>
       <div hidden={screen !== 'welcome'}>
-        <section className="welcome">
-          <div className="welcome-art" aria-hidden="true">
-            {Array.from({ length: 9 }, (_, index) => (
-              <span key={index} />
-            ))}
-          </div>
-          <div className="welcome-copy">
-            <p className="welcome-name">
-              Pic<span>2</span>Food
-            </p>
-            <h1>
-              What’s in the fridge?
-              <br />
-              <span>What can I cook?</span>
-            </h1>
-            <p className="hint">
-              Photos are sent to an AI service to read ingredients and are not stored.
-            </p>
-          </div>
-        </section>
+        <WelcomeScreen />
       </div>
 
       <div hidden={screen !== 'photo'}>

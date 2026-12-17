@@ -179,7 +179,7 @@ Use an LLM only for bounded tasks where it adds value. LLM output must not bypas
 - Python is the chosen backend language. React with TypeScript is the chosen frontend stack. Maintain explicit, validated data contracts across the frontend-backend boundary.
 - The React and TypeScript choice is intentional because the confirmation interface will contain multiple interactive states and structured data objects. Do not migrate to another frontend framework without explicit approval.
 - Use clear names and explicit error handling.
-- Colors come only from the CSS variables in `frontend/src/index.css`; never hard-code a color in a component or stylesheet. Text meets WCAG AA contrast (4.5:1; 3:1 for large text), and control edges, focus rings, and icons meet 3:1. Re-check ratios when a color changes. Dark is the only theme today; a light theme (and following the device setting) is planned, so keep everything themeable through those variables.
+- Colors for the UI come only from the CSS variables in `frontend/src/index.css`; never hard-code a color in a component or stylesheet. Illustration artwork (food drawings, the bowl) may use fixed colors, and those colors stay only in `frontend/src/illustrations/`. Text meets WCAG AA contrast (4.5:1; 3:1 for large text), and control edges, focus rings, and icons meet 3:1. Re-check ratios when a color changes. Dark is the only theme today; a light theme (and following the device setting) is planned, so keep everything themeable through those variables.
 - Start every source file with a short plain-language comment saying what the file is for and how it fits the flow. Add a one- or two-line comment to key classes and functions (the ones other files call, or that enforce a product rule). Skip comments on small helpers whose names already say what they do. Keep these comments current when behavior changes.
 - Keep model prompts separate from request-handling and business logic.
 - Validate all model and external API responses before downstream use.
@@ -275,7 +275,7 @@ Done (merged or on review branches):
 - Grounded explanation (`backend/explanations.py`, `POST /api/recipe-explanations`): every recipe card has a "Why this fits you" line built by code from the recipe and the user's ingredients. For the top three, an OpenAI model may reword that line. It sees only the recipe title, ingredients the user has, ingredients they'd need, and sugar swaps. Code adds "Recipes listing X were left out." Each model line is checked by code (length, no numbers or links, no words like "safe" or "healthy", no food that isn't in the recipe facts) and falls back to the code-built line if it fails, times out, or there's no API key. Model-worded lines are labelled "Worded by AI from this recipe and your ingredients." Settings: `EXPLANATION_MODEL`, `EXPLANATION_TIMEOUT_SECONDS`.
 - Deterministic evaluation set (`backend/evaluation.py`, `backend/data/evaluation_scenarios.json`, `backend/data/evaluation_catalog.json`): 14 labeled kitchens scored through the same search the app uses, against a frozen catalog. Checks are result state, recipe ids, hard constraints, source name and link, and the code-built explanation. A confirmed ingredient that clashes with an allergy or food to avoid is scored as a refused search. No photo and no model call.
 
-v1.0 is the local prototype. v1.1 phase 1 adds a private host path: one process serves `frontend/dist` and the API. It is not deployed to Render yet.
+v1.0 is the local prototype. v1.1 is the private host on Render: one process serves `frontend/dist` and the API, deployed from the main branch.
 
 Decided for these slices:
 
@@ -297,6 +297,10 @@ Signed off Oct 2026: the alias, allergen, and food-family additions from the The
 Decided Oct 2026: coconut is not a tree nut (recognized, never blocked by the tree-nut allergy). Sugar types are swappable: if the user has any sugar and the recipe asks for a different type (caster, icing, brown, ...), it counts as something they have, with a visible note naming both so the user judges. With no sugar at all it is still missing. Exact matches rank above swaps. The swap groups live in `SWAP_GROUPS` in `backend/feasibility.py`.
 
 Decided Oct 2026 (grounded explanation): the model only rewords facts code already worked out. Allergies and foods to avoid are never sent to the model. The code-built line is always the fallback, and model-worded lines carry an AI label.
+
+Decided Dec 2026 (v1.1): the Welcome screen is concept C ("anywhere in your kitchen"): ingredients on a counter, a camera frame and flash, a check on each item, then they become a bowl of fried rice; tagline "What's in your kitchen? / What can I cook?". Start and the privacy notice are visible from the first frame. It plays once per visit to Welcome and shows the final frame when "reduce motion" is on.
+
+Decided Dec 2026 (v1.1): illustration artwork (food drawings, the bowl) may use fixed colors, kept only in `frontend/src/illustrations/`. UI colors still come only from `index.css`.
 
 Open: the model-worded lines have not yet been checked live (no API key was set during the build); check the share of lines that fall back once a key is in `.env`. The evaluation set is not the full 30 scenarios from the PRD: photo checks (precision, recall, non-food, unreadable) are not scored yet.
 
